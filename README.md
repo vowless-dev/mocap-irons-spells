@@ -8,4 +8,4 @@ Needs [Mocap Plus](https://modrinth.com/mod/mocap-plus) 1.5.4 or newer. Only nee
 
 ## Building
 
-Put the jars of Mocap Plus, Iron's Spells and the mods it needs in `libs/neoforge` and run `gradlew build`. `gradlew runClient -PclientTest` tests it in the game. Each Minecraft version is on its own branch.
+Put the jars of Mocap Plus, Iron's Spells and the mods it needs in `libs/neoforge` (with `-local` at the end of the name) and run `gradlew build`. `gradlew runClient -PclientTest -Pforge` tests it in the game. Each Minecraft version is on its own branch.

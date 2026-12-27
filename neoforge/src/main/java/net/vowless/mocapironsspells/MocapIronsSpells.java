@@ -8,12 +8,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.mt1006.mocap.api.v1.MocapAPI;
 import net.mt1006.mocap.api.v1.extension.MocapExtension;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.TickEvent;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,11 +38,11 @@ public class MocapIronsSpells
 			extension.registerStateAction(1, (reader, data) -> new CastingState(reader), CastingState::fromEntity);
 		});
 
-		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MocapIronsSpells::onPreCast); // after other mods, as they can cancel it
-		NeoForge.EVENT_BUS.addListener(MocapIronsSpells::onDamage);
-		NeoForge.EVENT_BUS.addListener(MocapIronsSpells::onEntityJoin);
-		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MocapIronsSpells::onTick); // after mocap
-		NeoForge.EVENT_BUS.addListener(MocapIronsSpells::onServerStopped);
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, MocapIronsSpells::onPreCast); // after other mods, as they can cancel it
+		MinecraftForge.EVENT_BUS.addListener(MocapIronsSpells::onDamage);
+		MinecraftForge.EVENT_BUS.addListener(MocapIronsSpells::onEntityJoin);
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, MocapIronsSpells::onTick); // after mocap
+		MinecraftForge.EVENT_BUS.addListener(MocapIronsSpells::onServerStopped);
 	}
 
 	private static void onPreCast(SpellPreCastEvent event)
@@ -69,9 +69,9 @@ public class MocapIronsSpells
 		else if (!isRecorded && entity instanceof IMagicSummon summon && SpellPlayback.isActor(summon.getSummoner())) { event.setCanceled(true); }
 	}
 
-	private static void onTick(ServerTickEvent.Post event)
+	private static void onTick(TickEvent.ServerTickEvent event)
 	{
-		SpellPlayback.onEndTick();
+		if (event.phase == TickEvent.Phase.END) { SpellPlayback.onEndTick(); }
 	}
 
 	private static void onServerStopped(ServerStoppedEvent event)

@@ -20,13 +20,12 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /** Plays by itself: records spells of a player, then checks what the actor casts. */
-@EventBusSubscriber(modid = "mocap_irons_spells", value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = "mocap_irons_spells", value = Dist.CLIENT)
 public class SpellTest
 {
 	private static final int RECORD = 60, PLAY = 420, PLAY_WITHOUT_DAMAGE = 760, END = 1090;
@@ -47,8 +46,9 @@ public class SpellTest
 	private static int ticks = 0, total = 0;
 	private static boolean opened = false, failed = false;
 
-	@SubscribeEvent public static void onTick(ClientTickEvent.Post event)
+	@SubscribeEvent public static void onTick(TickEvent.ClientTickEvent event)
 	{
+		if (event.phase != TickEvent.Phase.END) { return; }
 		Minecraft minecraft = Minecraft.getInstance();
 		if (++total > 5000) { finish("timeout, screen " + minecraft.screen); }
 		if (minecraft.player == null)
@@ -101,8 +101,9 @@ public class SpellTest
 	}
 
 	/** Writes down when a spell starts and ends, for the player and the actor. */
-	@SubscribeEvent(priority = EventPriority.LOWEST) public static void onServerTick(ServerTickEvent.Post event)
+	@SubscribeEvent(priority = EventPriority.LOWEST) public static void onServerTick(TickEvent.ServerTickEvent event)
 	{
+		if (event.phase != TickEvent.Phase.END) { return; }
 		String phase = phase();
 		if (phase == null) { return; }
 		for (ServerPlayer player : event.getServer().overworld().players())
@@ -189,6 +190,6 @@ public class SpellTest
 	{
 		var settings = new LevelSettings("spelltest", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
 		minecraft.createWorldOpenFlows().createFreshLevel("spelltest" + System.currentTimeMillis() % 100000, settings, new WorldOptions(0, false, false),
-				(registries) -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), minecraft.screen);
+				(registries) -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
 	}
 }
